@@ -17,5 +17,8 @@ data class Course(
     val startTime: LocalTime,           // 4:40 PM. A real time, not text.
     val endTime: LocalTime,             // 6:20 PM
     val building: String,               // "1N"
-    val room: String                    // "115"
+    val room: String,                   // "115"
+    val professorName: String = "",     // "Dr. Smith". Empty until the student types one.
+    val officeHours: String = "",       // "Tuesday • 2:00 – 4:00 PM". Optional.
+    val officeLocation: String = ""     // "1N 220". Optional.
 )
