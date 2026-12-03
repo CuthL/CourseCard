@@ -85,7 +85,7 @@ fun CourseCardApp(navController: NavHostController = rememberNavController()) {
                 .consumeWindowInsets(innerPadding)
         ) {
             composable(route = CourseCardScreen.Today.name) {
-                TodayScreen()
+                TodayScreen(courses = Datasource().loadCourses())
             }
             composable(route = CourseCardScreen.Courses.name) {
                 CoursesScreen(courses = Datasource().loadCourses())

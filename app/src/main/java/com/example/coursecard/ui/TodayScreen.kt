@@ -24,9 +24,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.coursecard.data.Datasource
+import com.example.coursecard.model.Course
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import androidx.compose.runtime.remember
+
 
 @Composable
-fun TodayScreen() {
+fun TodayScreen(
+    courses: List<Course>,
+    now: LocalDateTime = LocalDateTime.now()
+) {
+    val today = now.toLocalDate()
+    val currentTime = now.toLocalTime()
+
+    // Start with the normal weekday schedule.
+    val todaysCourses = courses
+        .filter { today.dayOfWeek in it.meetingDays }
+        .sortedBy { it.startTime }
+
+    // Only classes that have not started yet.
+    val upcomingCourses = todaysCourses.filter {
+        !it.startTime.isBefore(currentTime)
+    }
+
+    val nextCourse = upcomingCourses.firstOrNull()
+    val laterCourses = upcomingCourses.drop(1)
+
+    val dateFormatter =
+        DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)
+
+    val timeFormatter =
+        DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Color.White
@@ -34,36 +66,23 @@ fun TodayScreen() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 24.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
-            // Takes all the space left (header and bottom bar are in CourseCardNavigation.kt).
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 16.dp)
-            ) {
-                Text(
-                    text = "Today's Schedule",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Medium
-                )
+            Text(
+                text = "Today's Schedule",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium
+            )
 
-                Text(
-                    text = "Tuesday, October 13",
-                    fontSize = 18.sp
-                )
+            Text(
+                text = today.format(dateFormatter),
+                fontSize = 18.sp
+            )
 
-                Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-                Text(
-                    text = "⚠ Monday Schedule Today",
-                    fontSize = 18.sp
-                )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
+            if (nextCourse != null) {
                 Text(
                     text = "NEXT CLASS",
                     fontSize = 16.sp,
@@ -73,12 +92,25 @@ fun TodayScreen() {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 ScheduleCourseCard(
-                    courseCode = "CSC 438",
-                    courseTitle = "Mobile Application Dev.",
-                    time = "4:40 PM – 6:20 PM",
-                    location = "Building 1N • Room 115"
+                    courseCode = nextCourse.code,
+                    courseTitle = nextCourse.name,
+                    time = "${nextCourse.startTime.format(timeFormatter)} – " +
+                            nextCourse.endTime.format(timeFormatter),
+                    location =
+                        "Building ${nextCourse.building} • Room ${nextCourse.room}"
                 )
+            } else {
+                Text(
+                    text = if (todaysCourses.isEmpty()) {
+                        "No classes scheduled today"
+                    } else {
+                        "No more upcoming classes today"
+                    },
+                    fontSize = 18.sp
+                )
+            }
 
+            if (laterCourses.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(28.dp))
 
                 Text(
@@ -87,13 +119,17 @@ fun TodayScreen() {
                     fontWeight = FontWeight.SemiBold
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                laterCourses.forEach { course ->
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                ScheduleCourseCard(
-                    courseCode = "MTH 230",
-                    time = "7:00 PM – 8:40 PM",
-                    location = "Building 2N • Room 001"
-                )
+                    ScheduleCourseCard(
+                        courseCode = course.code,
+                        time = "${course.startTime.format(timeFormatter)} – " +
+                                course.endTime.format(timeFormatter),
+                        location =
+                            "Building ${course.building} • Room ${course.room}"
+                    )
+                }
             }
         }
     }
@@ -125,23 +161,12 @@ fun ScheduleCourseCard(
                 fontWeight = FontWeight.Medium
             )
 
-            // The later-today card can omit the course title.
             if (courseTitle != null) {
-                Text(
-                    text = courseTitle,
-                    fontSize = 18.sp
-                )
+                Text(text = courseTitle, fontSize = 18.sp)
             }
 
-            Text(
-                text = time,
-                fontSize = 18.sp
-            )
-
-            Text(
-                text = location,
-                fontSize = 18.sp
-            )
+            Text(text = time, fontSize = 18.sp)
+            Text(text = location, fontSize = 18.sp)
         }
     }
 }
@@ -150,6 +175,9 @@ fun ScheduleCourseCard(
 @Composable
 fun TodayScreenPreview() {
     MaterialTheme {
-        TodayScreen()
+        TodayScreen(
+            courses = Datasource().loadCourses(),
+            now = LocalDateTime.of(2026, 11, 16, 12, 0)
+        )
     }
 }
