@@ -36,13 +36,11 @@ import java.util.Locale
 
 /** Frame 2: "My Courses". The header and bottom bar come from CourseCardNavigation.kt. */
 @Composable
-fun CoursesScreen(courses: List<Course>) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Color.White
-    ) {
+fun CoursesScreen(courses: List<Course>, onAddCourseClick: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
         CourseList(
             courses = courses,
+            onAddCourseClick = onAddCourseClick,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
     }
@@ -54,7 +52,7 @@ fun CoursesScreen(courses: List<Course>) {
  * cards side by side when it's sideways, so landscape doesn't feel cramped.
  */
 @Composable
-private fun CourseList(courses: List<Course>, modifier: Modifier = Modifier) {
+private fun CourseList(courses: List<Course>, onAddCourseClick: () -> Unit, modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 280.dp),
         modifier = modifier,
@@ -73,10 +71,7 @@ private fun CourseList(courses: List<Course>, modifier: Modifier = Modifier) {
 
         item(span = { GridItemSpan(maxLineSpan) }) {
             // Grids stretch items to full width; this keeps the button on the left.
-            TextButton(
-                onClick = { /* TODO: open the Add Course screen. */ },
-                modifier = Modifier.wrapContentWidth(Alignment.Start)
-            ) {
+            TextButton(onClick = onAddCourseClick, modifier = Modifier.wrapContentWidth(Alignment.Start)) {
                 Text(text = "+ ADD COURSE", color = Color.Black, fontSize = 16.sp)
             }
         }
@@ -92,10 +87,7 @@ private fun CourseSummaryCard(course: Course, modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color.Black)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val days = formatDays(course.meetingDays)
             val time = formatTimeRange(course.startTime, course.endTime)
 
@@ -134,6 +126,6 @@ private fun formatTimeRange(start: LocalTime, end: LocalTime): String {
 @Composable
 private fun CoursesScreenPreview() {
     MaterialTheme {
-        CoursesScreen(courses = Datasource().loadCourses())
+        CoursesScreen(courses = Datasource().loadCourses(), onAddCourseClick = {})
     }
 }

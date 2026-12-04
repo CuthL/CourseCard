@@ -38,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.coursecard.data.Datasource
+import com.example.coursecard.ui.AddCourseScreen
 import com.example.coursecard.ui.CoursesScreen
 import com.example.coursecard.ui.TodayScreen
 
@@ -47,7 +48,8 @@ import com.example.coursecard.ui.TodayScreen
 /** The screens (routes) and the title each one shows in the header. Add Calendar when it exists. */
 enum class CourseCardScreen(val title: String) {
     Today(title = "CourseCard"),
-    Courses(title = "My Courses")
+    Courses(title = "My Courses"),
+    AddCourse(title = "Add Course")
 }
 
 /** The whole app. MainActivity calls this. */
@@ -88,7 +90,13 @@ fun CourseCardApp(navController: NavHostController = rememberNavController()) {
                 TodayScreen(courses = Datasource().loadCourses())
             }
             composable(route = CourseCardScreen.Courses.name) {
-                CoursesScreen(courses = Datasource().loadCourses())
+                CoursesScreen(
+                    courses = Datasource().loadCourses(),
+                    onAddCourseClick = { navController.navigate(CourseCardScreen.AddCourse.name) }
+                )
+            }
+            composable(route = CourseCardScreen.AddCourse.name) {
+                AddCourseScreen(onCancel = { navController.popBackStack() })
             }
         }
     }
