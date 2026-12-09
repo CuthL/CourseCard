@@ -107,11 +107,12 @@ fun CourseCardApp(
                 .consumeWindowInsets(innerPadding)
         ) {
             composable(route = CourseCardScreen.Today.name) {
-                TodayScreen(courses = Datasource().loadCourses())
+                TodayScreen(courses = Datasource().loadCourses(), use24HourTime = use24HourTime)
             }
             composable(route = CourseCardScreen.Courses.name) {
                 CoursesScreen(
                     courses = Datasource().loadCourses(),
+                    use24HourTime = use24HourTime,
                     onAddCourseClick = { navController.navigate(CourseCardScreen.AddCourse.name) }
                 )
             }

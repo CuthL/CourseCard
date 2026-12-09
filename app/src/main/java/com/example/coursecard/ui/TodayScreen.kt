@@ -35,7 +35,8 @@ import androidx.compose.runtime.remember
 @Composable
 fun TodayScreen(
     courses: List<Course>,
-    now: LocalDateTime = LocalDateTime.now()
+    now: LocalDateTime = LocalDateTime.now(),
+    use24HourTime: Boolean = false
 ) {
     val today = now.toLocalDate()
     val currentTime = now.toLocalTime()
@@ -56,8 +57,10 @@ fun TodayScreen(
     val dateFormatter =
         DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)
 
-    val timeFormatter =
-        DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+    val timeFormatter = DateTimeFormatter.ofPattern(
+        if (use24HourTime) "HH:mm" else "h:mm a",
+        Locale.US
+    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
