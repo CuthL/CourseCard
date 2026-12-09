@@ -36,11 +36,19 @@ import java.util.Locale
 
 /** Frame 2: "My Courses". The header and bottom bar come from CourseCardNavigation.kt. */
 @Composable
-fun CoursesScreen(courses: List<Course>, onAddCourseClick: () -> Unit) {
-    Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+fun CoursesScreen(
+    courses: List<Course>,
+    onAddCourseClick: () -> Unit,
+    use24HourTime: Boolean = false
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface
+    ) {
         CourseList(
             courses = courses,
             onAddCourseClick = onAddCourseClick,
+            use24HourTime = use24HourTime,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
     }
@@ -52,7 +60,7 @@ fun CoursesScreen(courses: List<Course>, onAddCourseClick: () -> Unit) {
  * cards side by side when it's sideways, so landscape doesn't feel cramped.
  */
 @Composable
-private fun CourseList(courses: List<Course>, onAddCourseClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun CourseList(courses: List<Course>, onAddCourseClick: () -> Unit, use24HourTime: Boolean, modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 280.dp),
         modifier = modifier,
@@ -66,13 +74,13 @@ private fun CourseList(courses: List<Course>, onAddCourseClick: () -> Unit, modi
         }
 
         items(courses) { course ->
-            CourseSummaryCard(course = course)
+            CourseSummaryCard(course = course, use24HourTime = use24HourTime)
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
             // Grids stretch items to full width; this keeps the button on the left.
             TextButton(onClick = onAddCourseClick, modifier = Modifier.wrapContentWidth(Alignment.Start)) {
-                Text(text = "+ ADD COURSE", color = Color.Black, fontSize = 16.sp)
+                Text(text = "+ ADD COURSE", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
             }
         }
     }
@@ -80,16 +88,16 @@ private fun CourseList(courses: List<Course>, onAddCourseClick: () -> Unit, modi
 
 /** One bordered card: code, name, and "M/W • 4:40 – 6:20 PM". Same style as ScheduleCourseCard. */
 @Composable
-private fun CourseSummaryCard(course: Course, modifier: Modifier = Modifier) {
+private fun CourseSummaryCard(course: Course, use24HourTime: Boolean, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color.Black)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val days = formatDays(course.meetingDays)
-            val time = formatTimeRange(course.startTime, course.endTime)
+            val time = formatTimeRange(course.startTime, course.endTime, use24HourTime)
 
             Text(text = course.code, fontSize = 20.sp, fontWeight = FontWeight.Medium)
             Text(text = course.name, fontSize = 18.sp)
@@ -116,9 +124,30 @@ private fun shortDayName(day: DayOfWeek): String = when (day) {
 }
 
 /** 4:40 PM to 6:20 PM -> "4:40 – 6:20 PM". Shows AM/PM twice only when they differ. */
-private fun formatTimeRange(start: LocalTime, end: LocalTime): String {
-    val sameHalfOfDay = (start.hour < 12) == (end.hour < 12)
-    val startText = start.format(if (sameHalfOfDay) timeWithoutAmPm else timeWithAmPm)
+private fun formatTimeRange(
+    start: LocalTime,
+    end: LocalTime,
+    use24HourTime: Boolean
+): String {
+    if (use24HourTime) {
+        val formatter =
+            DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+
+        return "${start.format(formatter)} – " +
+                end.format(formatter)
+    }
+
+    val sameHalfOfDay =
+        (start.hour < 12) == (end.hour < 12)
+
+    val startText = start.format(
+        if (sameHalfOfDay) {
+            timeWithoutAmPm
+        } else {
+            timeWithAmPm
+        }
+    )
+
     return "$startText – ${end.format(timeWithAmPm)}"
 }
 

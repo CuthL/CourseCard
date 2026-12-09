@@ -39,7 +39,7 @@ fun AddCourseScreen(onCancel: () -> Unit, modifier: Modifier = Modifier) {
     // Save works only once the required boxes have text. Office hours and location are optional.
     val canSave = listOf(code, name, building, room, professorName).all { it.isNotBlank() }
 
-    Surface(modifier = modifier.fillMaxSize(), color = Color.White) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
             // verticalScroll: the form scrolls when it is taller than the screen, like a sideways phone.
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
@@ -59,11 +59,11 @@ fun AddCourseScreen(onCancel: () -> Unit, modifier: Modifier = Modifier) {
             CourseField("Office location (optional)", officeLocation, { officeLocation = it }, Modifier.fillMaxWidth())
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = onCancel) { Text("Cancel", color = Color.Black) }
+                OutlinedButton(onClick = onCancel) { Text("Cancel", color = MaterialTheme.colorScheme.onSurface) }
                 Button(
                     onClick = { /* TODO: save the course. */ },
                     enabled = canSave,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface)
                 ) { Text("Save") }
             }
         }

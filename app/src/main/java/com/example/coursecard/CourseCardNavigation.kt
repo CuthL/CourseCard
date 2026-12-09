@@ -38,8 +38,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.coursecard.data.Datasource
+import com.example.coursecard.data.ThemePreference
 import com.example.coursecard.ui.AddCourseScreen
 import com.example.coursecard.ui.CoursesScreen
+import com.example.coursecard.ui.SettingsScreen
 import com.example.coursecard.ui.TodayScreen
 
 // Navigation for the whole app, like CookieScreen.kt in the Week 10 lesson:
@@ -49,12 +51,20 @@ import com.example.coursecard.ui.TodayScreen
 enum class CourseCardScreen(val title: String) {
     Today(title = "CourseCard"),
     Courses(title = "My Courses"),
-    AddCourse(title = "Add Course")
+    AddCourse(title = "Add Course"),
+
+    Settings("Settings")
 }
 
 /** The whole app. MainActivity calls this. */
 @Composable
-fun CourseCardApp(navController: NavHostController = rememberNavController()) {
+fun CourseCardApp(
+    navController: NavHostController = rememberNavController(),
+    themePreference: ThemePreference = ThemePreference.System,
+    use24HourTime: Boolean = false,
+    onThemeChange: (ThemePreference) -> Unit = {},
+    onTimeFormatChange: (Boolean) -> Unit = {},
+    appVersion: String = "1.0") {
     // The screen showing right now: it sets the header title and which tab is bold.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentScreen = CourseCardScreen.valueOf(
@@ -66,10 +76,20 @@ fun CourseCardApp(navController: NavHostController = rememberNavController()) {
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         // safeDrawing = stay clear of the status bar, nav bar, and camera cutout.
         contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = { CourseCardTopBar(title = currentScreen.title, isCompact = isLandscape) },
+        topBar = {
+            CourseCardTopBar(
+                title = currentScreen.title,
+                isCompact = isLandscape,
+                onSettingsClick = {
+                    navController.navigate(CourseCardScreen.Settings.name) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        },
         bottomBar = {
             CourseCardBottomBar(
                 currentScreen = currentScreen,
@@ -98,6 +118,15 @@ fun CourseCardApp(navController: NavHostController = rememberNavController()) {
             composable(route = CourseCardScreen.AddCourse.name) {
                 AddCourseScreen(onCancel = { navController.popBackStack() })
             }
+            composable(route = CourseCardScreen.Settings.name) {
+                SettingsScreen(
+                    themePreference = themePreference,
+                    use24HourTime = use24HourTime,
+                    onThemeChange = onThemeChange,
+                    onTimeFormatChange = onTimeFormatChange,
+                    appVersion = appVersion
+                )
+            }
         }
     }
 }
@@ -112,10 +141,10 @@ private fun goToTab(navController: NavHostController, screen: CourseCardScreen) 
 
 /** Shared header: screen title, settings gear, then a line. Like CookieAppBar in Week 10. */
 @Composable
-private fun CourseCardTopBar(title: String, isCompact: Boolean) {
+private fun CourseCardTopBar(title: String, isCompact: Boolean, onSettingsClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(
                 WindowInsets.safeDrawing
                     .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -131,16 +160,16 @@ private fun CourseCardTopBar(title: String, isCompact: Boolean) {
         ) {
             Text(text = title, fontSize = 24.sp, fontWeight = FontWeight.Medium)
 
-            IconButton(onClick = { /* TODO: open the Settings screen. */ }) {
+            IconButton(onClick = onSettingsClick) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = "Settings",
-                    tint = Color.Black
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
 
-        HorizontalDivider(color = Color.Black)
+        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -154,14 +183,14 @@ private fun CourseCardBottomBar(
 ) {
     Column(
         modifier = Modifier
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(
                 WindowInsets.safeDrawing
                     .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
             )
             .padding(horizontal = 24.dp)
     ) {
-        HorizontalDivider(color = Color.Black)
+        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
 
         Row(
             modifier = Modifier
@@ -195,7 +224,7 @@ private fun BottomBarTab(label: String, isSelected: Boolean, onClick: () -> Unit
     TextButton(onClick = onClick) {
         Text(
             text = label,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )
     }
