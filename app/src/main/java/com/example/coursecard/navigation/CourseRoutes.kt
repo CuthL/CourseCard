@@ -55,7 +55,9 @@ fun NavGraphBuilder.courseRoutes(
         )
     }
     // A new course: the form starts empty.
-    composable(CourseCardScreen.AddCourse.name) { AddCourseScreen(onCancel = goBack, onSave = save) }
+    composable(CourseCardScreen.AddCourse.name) {
+        AddCourseScreen(onCancel = goBack, onSave = save, use24HourTime = use24HourTime)
+    }
     // Details: the route carries the course's id (for example "CourseDetails/3"), and that course is loaded.
     composable("${CourseCardScreen.CourseDetails.name}/{id}", arguments = courseIdArgument) { entry ->
         CourseFromRoute(entry, viewModel) { course ->
@@ -74,7 +76,9 @@ fun NavGraphBuilder.courseRoutes(
     }
     // Edit: the same form as Add, filled in with the saved course.
     composable("${CourseCardScreen.EditCourse.name}/{id}", arguments = courseIdArgument) { entry ->
-        CourseFromRoute(entry, viewModel) { AddCourseScreen(onCancel = goBack, onSave = save, course = it) }
+        CourseFromRoute(entry, viewModel) {
+            AddCourseScreen(onCancel = goBack, onSave = save, use24HourTime = use24HourTime, course = it)
+        }
     }
 }
 
