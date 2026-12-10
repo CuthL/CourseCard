@@ -1,4 +1,9 @@
-// Frame 2: the My Courses list. The header and bottom bar come from the navigation folder.
+/*
+ * FILE: CoursesScreen.kt
+ * WHAT: The My Courses screen: the term, one card for each saved course, and a "+ ADD COURSE" button.
+ * PART OF: UI layer (what the student sees): My Courses screen.
+ */
+
 package com.example.coursecard.ui.courses
 
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +29,10 @@ import com.example.coursecard.data.SampleCourses
 import com.example.coursecard.model.Course
 
 /**
- * "Fall 2026", one card per course, then "+ ADD COURSE".
- * Like LazyColumn (Week 8), but as a grid: one column when the phone is upright,
- * cards side by side when it's sideways, so landscape doesn't feel cramped.
+ * The My Courses screen: "Fall 2026", one card for each course, then "+ ADD COURSE".
+ * It is a scrolling grid: one column when the phone is upright, and cards side by side when the phone
+ * is sideways, so landscape does not feel cramped.
+ * onAddCourseClick opens the Add Course form. onCourseClick opens one course's details.
  */
 @Composable
 fun CoursesScreen(
@@ -36,6 +42,8 @@ fun CoursesScreen(
     use24HourTime: Boolean = false
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        // LazyVerticalGrid only draws the cards that are on screen. Adaptive = as many columns as fit,
+        // each at least 280 dp wide.
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 280.dp),
             modifier = Modifier.padding(horizontal = 24.dp),
@@ -43,7 +51,8 @@ fun CoursesScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // TODO: get the term from the CSI academic calendar.
+            // The term is typed in for now. Later it could come from the CSI academic calendar.
+            // maxLineSpan = this item is as wide as the whole grid, so it sits alone on its row.
             item(span = { GridItemSpan(maxLineSpan) }) { Text("Fall 2026", fontSize = 18.sp) }
 
             // Nothing saved yet: tell the student what to do instead of showing a blank screen.
@@ -54,6 +63,7 @@ fun CoursesScreen(
                 )
             }
 
+            // One card for each saved course.
             items(courses) { course -> CourseListCard(course, use24HourTime, onClick = { onCourseClick(course) }) }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -66,6 +76,7 @@ fun CoursesScreen(
     }
 }
 
+// Preview = the picture Android Studio draws next to the code. It uses the made-up courses in SampleCourses.kt.
 @Preview(showBackground = true, widthDp = 393, heightDp = 851)
 @Composable
 private fun CoursesScreenPreview() {

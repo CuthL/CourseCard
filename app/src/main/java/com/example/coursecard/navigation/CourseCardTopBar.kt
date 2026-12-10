@@ -1,4 +1,10 @@
-// The header shown on every screen: the screen's title, a Settings gear, then a line. Like CookieAppBar in Week 10.
+/*
+ * FILE: CourseCardTopBar.kt
+ * WHAT: The bar at the top of every screen: the screen's title on the left, a Settings gear on the right,
+ *       and a line underneath.
+ * PART OF: Navigation (moving between screens).
+ */
+
 package com.example.coursecard.navigation
 
 import androidx.compose.foundation.background
@@ -26,12 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** The top bar. onSettingsClick is called when the gear is pressed. isCompact = true when the phone is sideways. */
 @Composable
 fun CourseCardTopBar(title: String, isCompact: Boolean, onSettingsClick: () -> Unit) {
     val lineColor = MaterialTheme.colorScheme.onSurface
     Column(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surface)
+            // Keep the bar clear of the status bar, the camera cutout and the screen edges.
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 24.dp)
     ) {
@@ -40,8 +48,10 @@ fun CourseCardTopBar(title: String, isCompact: Boolean, onSettingsClick: () -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            // The title, then the gear button (pushed to the far right by SpaceBetween).
             Text(text = title, fontSize = 24.sp, fontWeight = FontWeight.Medium)
             IconButton(onClick = onSettingsClick) {
+                // contentDescription is read aloud by screen readers, for people who cannot see the icon.
                 Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = lineColor)
             }
         }

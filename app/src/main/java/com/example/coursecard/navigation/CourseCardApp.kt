@@ -1,4 +1,10 @@
-// The whole app: the shared header and bottom bar around whichever screen is showing. MainActivity calls this.
+/*
+ * FILE: CourseCardApp.kt
+ * WHAT: The frame around every screen. The top bar and bottom bar stay in place while a NavHost
+ *       swaps the screen in the middle. It also says which screen opens for each route.
+ * PART OF: Navigation (moving between screens).
+ */
+
 package com.example.coursecard.navigation
 
 import android.content.res.Configuration
@@ -21,12 +27,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.coursecard.data.ThemePreference
 import com.example.coursecard.ui.AppViewModelProvider
-import com.example.coursecard.ui.common.ComingSoonScreen
+import com.example.coursecard.ui.components.ComingSoonScreen
 import com.example.coursecard.ui.CoursesViewModel
 import com.example.coursecard.ui.settings.SettingsScreen
 import com.example.coursecard.ui.today.TodayScreen
 
-/** Like CookieScreen.kt in the Week 10 lesson: the NavHost swaps the screens while the two bars stay. */
+/**
+ * The whole app. MainActivity calls this.
+ * A route is a screen's address, like "Courses". Navigating to a route shows that screen.
+ * The settings values come from MainActivity and are passed down to the screens that use them.
+ */
 @Composable
 fun CourseCardApp(
     navController: NavHostController = rememberNavController(),
@@ -37,20 +47,21 @@ fun CourseCardApp(
     onTimeFormatChange: (Boolean) -> Unit = {},
     appVersion: String = "1.0"
 ) {
-    // The courses saved on the phone. collectAsState = redraw the screens whenever the database changes.
+    // The saved courses. collectAsState = redraw the screens whenever the saved list changes.
     val courses by viewModel.courses.collectAsState()
-    // The screen showing right now: it sets the header title and which tab is bold.
-    // substringBefore("/") turns a route with an id, like "CourseDetails/3", back into "CourseDetails".
+    // Which screen is showing right now. It decides the top bar title and which tab is bold.
+    // Some routes carry a course id, like "CourseDetails/3"; substringBefore("/") keeps just "CourseDetails".
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentScreen = CourseCardScreen.valueOf(
         (backStackEntry?.destination?.route ?: CourseCardScreen.Today.name).substringBefore("/")
     )
-    // Sideways phones are short, so the header and bottom bar get slimmer to leave room.
+    // A phone turned sideways (landscape) is short, so the two bars get slimmer to leave room for the screen.
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // Scaffold = the basic page layout: a top bar, a bottom bar, and the screen in the middle.
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        // safeDrawing = stay clear of the status bar, nav bar, and camera cutout.
+        // safeDrawing = keep content clear of the status bar, the navigation bar and any camera cutout.
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             CourseCardTopBar(currentScreen.title, isLandscape) {
@@ -59,13 +70,17 @@ fun CourseCardApp(
         },
         bottomBar = { CourseCardBottomBar(currentScreen, isLandscape) { goToTab(navController, it) } }
     ) { innerPadding ->
+        // NavHost shows the screen that matches the current route. startDestination is the first screen (Today).
         NavHost(
             navController = navController,
             startDestination = CourseCardScreen.Today.name,
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
+            // Each composable(...) line connects one route to the screen it shows.
             composable(CourseCardScreen.Today.name) { TodayScreen(courses, use24HourTime = use24HourTime) }
+            // The course routes (list, add, details, edit) are in CourseRoutes.kt.
             courseRoutes(navController, viewModel, use24HourTime)
+            // Calendar is not built yet, so it shows a "coming soon" page.
             composable(CourseCardScreen.Calendar.name) { ComingSoonScreen("Calendar") }
             composable(CourseCardScreen.Settings.name) {
                 SettingsScreen(
@@ -80,9 +95,10 @@ fun CourseCardApp(
     }
 }
 
-/** Switches tabs without stacking up copies of screens, so Back from Courses goes to Today. */
+/** Opens a tab without stacking copies of screens, so pressing Back from Courses returns to Today. */
 private fun goToTab(navController: NavHostController, screen: CourseCardScreen) {
     navController.navigate(screen.name) {
+        // popUpTo = first remove the screens above Today. launchSingleTop = never open a second copy of a screen.
         popUpTo(CourseCardScreen.Today.name)
         launchSingleTop = true
     }

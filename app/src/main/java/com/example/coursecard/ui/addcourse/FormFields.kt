@@ -1,5 +1,11 @@
-// The two kinds of input the course form uses: a text box and a time button.
-package com.example.coursecard.ui.add
+/*
+ * FILE: FormFields.kt
+ * WHAT: The two small input pieces the course form uses: a text box with a label (CourseField) and
+ *       a button that opens a clock to pick a time (TimeButton).
+ * PART OF: UI layer (what the student sees): Add Course and Edit Course screens.
+ */
+
+package com.example.coursecard.ui.addcourse
 
 import android.app.TimePickerDialog
 import androidx.compose.material3.MaterialTheme
@@ -9,12 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.example.coursecard.ui.common.toDisplayText
+import com.example.coursecard.ui.components.toDisplayText
 import java.time.LocalTime
 
 /** One single-line text box with a label. onChange runs on every keystroke with the new text. */
 @Composable
 fun CourseField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    // OutlinedTextField = a text box with an outline. singleLine = one line only.
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, modifier = modifier
     )
@@ -23,6 +30,7 @@ fun CourseField(label: String, value: String, onChange: (String) -> Unit, modifi
 /** Shows "Start time" until a time is picked, then "Start 4:40 PM". Tapping opens Android's clock dialog. */
 @Composable
 fun TimeButton(label: String, time: LocalTime?, onPick: (LocalTime) -> Unit, modifier: Modifier = Modifier) {
+    // The clock dialog needs the Android context (information about the running app) to open.
     val context = LocalContext.current
     OutlinedButton(
         onClick = {

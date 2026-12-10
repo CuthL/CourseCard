@@ -1,4 +1,9 @@
-// One weekly meeting of a course: a day plus that day's own start and end time.
+/*
+ * FILE: MeetingTime.kt
+ * WHAT: One weekly meeting of a course: a day of the week with that day's own start and end time.
+ * PART OF: Model (the app's data).
+ */
+
 package com.example.coursecard.model
 
 import java.time.DayOfWeek

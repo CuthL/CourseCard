@@ -1,4 +1,10 @@
-// The bar at the bottom of every screen: Today / Courses / Calendar, with the screen you're on in bold.
+/*
+ * FILE: CourseCardBottomBar.kt
+ * WHAT: The bar at the bottom of every screen, with the three tabs: Today, Courses and Calendar.
+ *       The tab for the current screen is bold.
+ * PART OF: Navigation (moving between screens).
+ */
+
 package com.example.coursecard.navigation
 
 import androidx.compose.foundation.background
@@ -22,14 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+// The three tabs, in the order they appear.
 private val tabs = listOf(CourseCardScreen.Today, CourseCardScreen.Courses, CourseCardScreen.Calendar)
 
+/** The tab bar. onTabClick is called with the tab that was pressed. isCompact = true when the phone is sideways. */
 @Composable
 fun CourseCardBottomBar(currentScreen: CourseCardScreen, isCompact: Boolean, onTabClick: (CourseCardScreen) -> Unit) {
     val lineColor = MaterialTheme.colorScheme.onSurface
     Column(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surface)
+            // Keep the bar clear of the phone's own navigation bar and screen edges.
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
             .padding(horizontal = 24.dp)
     ) {
@@ -39,6 +48,7 @@ fun CourseCardBottomBar(currentScreen: CourseCardScreen, isCompact: Boolean, onT
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // One button for each tab. The current tab is bold.
             tabs.forEach { tab ->
                 TextButton(onClick = { onTabClick(tab) }) {
                     val weight = if (tab == currentScreen) FontWeight.Bold else FontWeight.Normal

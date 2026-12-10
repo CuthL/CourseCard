@@ -1,18 +1,24 @@
-// One class the student is taking. The same blanks are saved for every course.
+/*
+ * FILE: Course.kt
+ * WHAT: The shape of one course: its code, name, meetings, building, room and optional professor details.
+ *       The same class is also one row in the database.
+ * PART OF: Model (the app's data).
+ */
+
 package com.example.coursecard.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Think of this as a blank index card: every course gets the same labeled blanks.
- * Each screen picks which blanks to show (My Courses shows days and times; Today also shows building and room).
- *
- * @Entity makes it a table in the phone's database: one row per course.
+ * One course the student is taking. Every course has the same fields, like a form with the same blanks.
+ * Each screen shows the fields it needs (for example, Today also shows the building and room).
+ * @Entity tells Room to make a table named "courses" in which each Course is one row.
  */
 @Entity(tableName = "courses")
 data class Course(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,  // Row number. The database fills it in; 0 = not saved yet.
+    // The row number (the primary key). The database fills it in; 0 means the course is not saved yet.
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val code: String,                   // "CSC 438"
     val name: String,                   // "Mobile Application Dev."
     val meetings: List<MeetingTime>,    // One per day, each with its own times (Mon 9:00 and Wed 11:00 can differ).

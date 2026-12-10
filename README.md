@@ -27,15 +27,15 @@ If something goes wrong, the first thing to try is File, then Sync Project with 
 
 ## How the code is organized
 
-Everything lives in `app/src/main/java/com/example/coursecard/`. Each file starts with a short comment saying what it is.
+Everything lives in `app/src/main/java/com/example/coursecard/`. Every file starts with the same small comment block: `FILE` (its name), `WHAT` (what it does) and `PART OF` (which layer of the app it belongs to), so you can tell what a file is without reading its code.
 
 | Folder | What is inside |
 | --- | --- |
 | `model` | The two data shapes: a course, and one weekly meeting (a day with its own times). |
 | `data` | The database on the phone (Room), the repository the screens ask for courses, and the saved settings. |
 | `navigation` | The list of screens, moving between them, and the top and bottom bars. |
-| `ui/today`, `ui/courses`, `ui/add`, `ui/details`, `ui/settings` | One folder per screen. |
-| `ui/common`, `ui/theme` | Pieces shared by several screens, and the colors and fonts. |
+| `ui/today`, `ui/courses`, `ui/addcourse`, `ui/coursedetails`, `ui/settings` | One folder per screen. The Add Course form is also used to edit a course. |
+| `ui/components`, `ui/theme` | Small pieces shared by several screens (the "coming soon" page and the time text helpers), and the app's colors and text styles. |
 
 How the pieces connect: each screen shows what it is given, one shared ViewModel (`ui/CoursesViewModel.kt`) holds the list of courses, and it reads and writes them through the repository into the Room database.
 

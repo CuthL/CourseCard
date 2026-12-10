@@ -1,4 +1,10 @@
-// One course on the My Courses list. Tap it to open the course's details.
+/*
+ * FILE: CourseListCard.kt
+ * WHAT: One course as a card in the My Courses list: its code, its name and its meeting times.
+ *       Pressing the card opens that course's details.
+ * PART OF: UI layer (what the student sees): My Courses screen.
+ */
+
 package com.example.coursecard.ui.courses
 
 import androidx.compose.foundation.BorderStroke
@@ -18,12 +24,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.coursecard.model.Course
-import com.example.coursecard.ui.common.scheduleLines
+import com.example.coursecard.ui.components.scheduleLines
 
-/** A bordered card: code, name, then a "M/W • 4:40 – 6:20 PM" line for each group of days with the same time. */
+/**
+ * One course in the list: code, name, then one line like "M/W • 4:40 – 6:20 PM" for each group of days
+ * that share a time. Pressing the card calls onClick.
+ */
 @Composable
 fun CourseListCard(course: Course, use24HourTime: Boolean, onClick: () -> Unit) {
     Card(
+        // clickable makes the whole card pressable.
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -32,6 +42,7 @@ fun CourseListCard(course: Course, use24HourTime: Boolean, onClick: () -> Unit) 
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(course.code, fontSize = 20.sp, fontWeight = FontWeight.Medium)
             Text(course.name, fontSize = 18.sp)
+            // One line of text for each group of days that share a time (see ScheduleText.kt).
             scheduleLines(course.meetings, use24HourTime).forEach { Text(it, fontSize = 18.sp) }
         }
     }

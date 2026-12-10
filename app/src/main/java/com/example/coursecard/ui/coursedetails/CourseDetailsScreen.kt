@@ -1,5 +1,10 @@
-// Frame 3: everything about one course, with Edit and Delete buttons.
-package com.example.coursecard.ui.details
+/*
+ * FILE: CourseDetailsScreen.kt
+ * WHAT: The Course Details screen: everything about one course, with Edit and Delete buttons.
+ * PART OF: UI layer (what the student sees): Course Details screen.
+ */
+
+package com.example.coursecard.ui.coursedetails
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,9 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.coursecard.data.SampleCourses
 import com.example.coursecard.model.Course
-import com.example.coursecard.ui.common.scheduleLines
+import com.example.coursecard.ui.components.scheduleLines
 
-/** Delete asks "Are you sure?" first. */
+/**
+ * The Course Details screen. onEdit opens the form filled in with this course.
+ * onDelete removes the course, but only after the student confirms in the "Are you sure?" box.
+ */
 @Composable
 fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit, use24HourTime: Boolean = false) {
     // Whether the "Are you sure?" box is showing. remember = keep it while the screen redraws.
@@ -38,11 +46,14 @@ fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // The course code, with its name under it.
             Column {
                 Text(course.code, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                 Text(course.name, fontSize = 18.sp)
             }
+            // Each DetailRow is a small gray label with its value under it (see DetailRow.kt).
             DetailRow("LOCATION", "Building ${course.building} • Room ${course.room}")
+            // fullDays = true spells the days out, for example "Monday & Wednesday • 4:40 – 6:20 PM".
             val meetingLines = scheduleLines(course.meetings, use24HourTime, fullDays = true)
             DetailRow("MEETING TIME", meetingLines.joinToString("\n"))
             DetailRow("PROFESSOR", course.professorName)
@@ -50,6 +61,7 @@ fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit
             if (course.officeLocation.isNotBlank()) DetailRow("OFFICE", course.officeLocation)
             if (course.officeHours.isNotBlank()) DetailRow("OFFICE HOURS", course.officeHours)
 
+            // The Edit and Delete buttons, side by side.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onEdit) { Text("Edit Course", color = textColor) }
                 OutlinedButton(onClick = { showDeleteDialog = true }) {
@@ -58,11 +70,13 @@ fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit
             }
         }
     }
+    // The "Are you sure?" box exists only while showDeleteDialog is true.
     if (showDeleteDialog) {
         DeleteCourseDialog(course.code, onConfirm = onDelete, onDismiss = { showDeleteDialog = false })
     }
 }
 
+// Preview = the picture Android Studio draws next to the code. It uses the first made-up course in SampleCourses.kt.
 @Preview(showBackground = true, widthDp = 393, heightDp = 851)
 @Composable
 private fun CourseDetailsScreenPreview() {
