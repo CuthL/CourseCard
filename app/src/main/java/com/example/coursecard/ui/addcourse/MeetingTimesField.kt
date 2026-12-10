@@ -1,8 +1,7 @@
 /*
  * FILE: MeetingTimesField.kt
- * WHAT: The "Meeting days" part of the course form: a chip for each day (Monday to Saturday), then a
- *       Start and an End button for each chosen day. It also converts between the form's picks and
- *       the meetings that get saved.
+ * WHAT: The "Meeting days" part of the course form: day chips (Monday to Saturday), then a Start and End
+ *       button for each chosen day. Also converts between the form's picks and the meetings that get saved.
  * PART OF: UI layer (what the student sees): Add Course and Edit Course screens.
  */
 

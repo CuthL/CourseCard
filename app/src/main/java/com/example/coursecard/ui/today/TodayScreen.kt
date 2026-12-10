@@ -80,8 +80,7 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
 @Composable
 private fun SectionLabel(text: String) = Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
-// Preview = the picture Android Studio draws next to the code. It uses the made-up courses in
-// SampleCourses.kt and a fixed date (November 16, 2026), so it always looks the same.
+// Preview = the picture Android Studio draws next to the code. It uses made-up courses and a fixed date.
 @Preview(showBackground = true, widthDp = 393, heightDp = 851)
 @Composable
 private fun TodayScreenPreview() {
