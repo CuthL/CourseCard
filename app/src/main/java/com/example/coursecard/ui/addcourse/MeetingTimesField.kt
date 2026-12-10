@@ -54,9 +54,10 @@ private fun TimesByDay.withTime(day: DayOfWeek, isStart: Boolean, time: LocalTim
 /**
  * Tap a day chip to turn that day on or off. Each chosen day gets its own Start and End buttons,
  * so Monday and Wednesday can have different times. FlowRow moves chips to a new line when they don't fit.
+ * use24HourTime makes the Start and End buttons show 24-hour time instead of AM and PM.
  */
 @Composable
-fun MeetingTimesField(times: TimesByDay, onChange: (TimesByDay) -> Unit) {
+fun MeetingTimesField(times: TimesByDay, use24HourTime: Boolean, onChange: (TimesByDay) -> Unit) {
     Text("Meeting days", color = MaterialTheme.colorScheme.onSurfaceVariant)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // One chip for each day from Monday to Saturday (take(6) leaves out Sunday).
@@ -78,8 +79,12 @@ fun MeetingTimesField(times: TimesByDay, onChange: (TimesByDay) -> Unit) {
         val (start, end) = pair
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(day.getDisplayName(TextStyle.SHORT, Locale.US), Modifier.width(40.dp))
-            TimeButton("Start", start, { onChange(times.withTime(day, true, it)) }, Modifier.weight(1f))
-            TimeButton("End", end, { onChange(times.withTime(day, false, it)) }, Modifier.weight(1f))
+            TimeButton(
+                "Start", start, { onChange(times.withTime(day, true, it)) }, use24HourTime, Modifier.weight(1f)
+            )
+            TimeButton(
+                "End", end, { onChange(times.withTime(day, false, it)) }, use24HourTime, Modifier.weight(1f)
+            )
         }
         // Warn when this day's end is not after its start.
         if (start != null && end != null && end <= start) {

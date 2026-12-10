@@ -2,13 +2,13 @@
 
 An Android app that keeps a college student's classes in one place: what meets today, where it meets, and who teaches it.
 
-Built by Harith and Cuthbert Langevine for CSC 438 Mobile Application Development at the College of Staten Island, Fall 2026. Written in Kotlin with Jetpack Compose.
+Built by Harith and Cuthbert for CSC 438 Mobile Application Development at the College of Staten Island, Fall 2026. Written in Kotlin with Jetpack Compose.
 
 ## What the app does
 
 - **Today**: shows your next class and the rest of today's classes, with the building and room.
 - **Courses**: one card per course. Tap a card to see everything about it, then edit or delete it.
-- **Add Course**: a form for the course code, name, building and room, plus the days it meets (Monday to Saturday). Each day gets its own start and end time, so Monday 9:00 and Wednesday 11:00 can differ. Professor, office hours and office location are optional.
+- **Add Course**: a form for the course code, name, building and room, plus the days it meets (Monday to Saturday). Each day gets its own start and end time, so Monday 9:00 and Wednesday 11:00 can differ. The professor is required. Office hours and office location are optional.
 - **Settings**: light, dark or follow-the-phone theme, and 12-hour or 24-hour time.
 - **Calendar**: a "coming soon" placeholder for now.
 

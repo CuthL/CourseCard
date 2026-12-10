@@ -34,10 +34,12 @@ import com.example.coursecard.model.Course
 /**
  * The course form. Pass a course to edit it (the boxes start filled in), or null to add a new one
  * (the boxes start empty). onCancel goes back without saving. onSave receives the finished Course.
+ * use24HourTime makes the time buttons and the clock show 24-hour time instead of AM and PM.
  */
 @Composable
 fun AddCourseScreen(
-    onCancel: () -> Unit, onSave: (Course) -> Unit, modifier: Modifier = Modifier, course: Course? = null
+    onCancel: () -> Unit, onSave: (Course) -> Unit, modifier: Modifier = Modifier, course: Course? = null,
+    use24HourTime: Boolean = false
 ) {
     // What the student has typed or picked so far. remember = keep the value while the screen redraws;
     // rememberSaveable also keeps it when the phone is rotated.
@@ -64,7 +66,7 @@ fun AddCourseScreen(
         ) {
             CourseField("Course code", code, { code = it }, Modifier.fillMaxWidth())
             CourseField("Course name", name, { name = it }, Modifier.fillMaxWidth())
-            MeetingTimesField(times) { times = it }
+            MeetingTimesField(times, use24HourTime) { times = it }
 
             // Building and Room sit side by side; weight(1f) = each takes half the width.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

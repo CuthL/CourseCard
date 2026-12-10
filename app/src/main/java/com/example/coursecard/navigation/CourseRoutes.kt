@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -30,12 +31,17 @@ private val courseIdArgument = listOf(navArgument("id") { type = NavType.IntType
 fun NavGraphBuilder.courseRoutes(
     navController: NavHostController, viewModel: CoursesViewModel, use24HourTime: Boolean
 ) {
+    // True only while the current screen is fully on top. A fast second tap finds the screen already leaving,
+    // so it is ignored instead of going back a second time.
+    val isOnTop = { navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED }
     // Cancel and Back both return to the previous screen.
-    val goBack: () -> Unit = { navController.popBackStack() }
+    val goBack: () -> Unit = { if (isOnTop()) navController.popBackStack() }
     // Save: write the course to the database, then go back. The list redraws with the change.
     val save: (Course) -> Unit = {
-        viewModel.save(it)
-        navController.popBackStack()
+        if (isOnTop()) {
+            viewModel.save(it)
+            navController.popBackStack()
+        }
     }
 
     // The list of courses. Its buttons open the Add form or one course's details.
@@ -49,7 +55,9 @@ fun NavGraphBuilder.courseRoutes(
         )
     }
     // A new course: the form starts empty.
-    composable(CourseCardScreen.AddCourse.name) { AddCourseScreen(onCancel = goBack, onSave = save) }
+    composable(CourseCardScreen.AddCourse.name) {
+        AddCourseScreen(onCancel = goBack, onSave = save, use24HourTime = use24HourTime)
+    }
     // Details: the route carries the course's id (for example "CourseDetails/3"), and that course is loaded.
     composable("${CourseCardScreen.CourseDetails.name}/{id}", arguments = courseIdArgument) { entry ->
         CourseFromRoute(entry, viewModel) { course ->
@@ -57,8 +65,10 @@ fun NavGraphBuilder.courseRoutes(
                 course = course,
                 onEdit = { navController.navigate("${CourseCardScreen.EditCourse.name}/${course.id}") },
                 onDelete = {
-                    viewModel.delete(course)
-                    navController.popBackStack()
+                    if (isOnTop()) {
+                        viewModel.delete(course)
+                        navController.popBackStack()
+                    }
                 },
                 use24HourTime = use24HourTime
             )
@@ -66,7 +76,9 @@ fun NavGraphBuilder.courseRoutes(
     }
     // Edit: the same form as Add, filled in with the saved course.
     composable("${CourseCardScreen.EditCourse.name}/{id}", arguments = courseIdArgument) { entry ->
-        CourseFromRoute(entry, viewModel) { AddCourseScreen(onCancel = goBack, onSave = save, course = it) }
+        CourseFromRoute(entry, viewModel) {
+            AddCourseScreen(onCancel = goBack, onSave = save, use24HourTime = use24HourTime, course = it)
+        }
     }
 }
 

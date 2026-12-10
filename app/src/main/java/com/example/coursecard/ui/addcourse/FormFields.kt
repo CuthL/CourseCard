@@ -27,22 +27,28 @@ fun CourseField(label: String, value: String, onChange: (String) -> Unit, modifi
     )
 }
 
-/** Shows "Start time" until a time is picked, then "Start 4:40 PM". Tapping opens Android's clock dialog. */
+/**
+ * Shows "Start time" until a time is picked, then "Start 4:40 PM" ("Start 16:40" when use24HourTime is on).
+ * Tapping opens Android's clock dialog, in the same 24-hour or AM and PM style.
+ */
 @Composable
-fun TimeButton(label: String, time: LocalTime?, onPick: (LocalTime) -> Unit, modifier: Modifier = Modifier) {
+fun TimeButton(
+    label: String, time: LocalTime?, onPick: (LocalTime) -> Unit, use24HourTime: Boolean, modifier: Modifier = Modifier
+) {
     // The clock dialog needs the Android context (information about the running app) to open.
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
-            // The clock opens on the picked time, or 9:00 AM. false = 12-hour clock with AM and PM.
+            // The clock opens on the picked time, or 9:00 AM. use24HourTime = 24-hour clock; false = AM and PM.
             val shown = time ?: LocalTime.of(9, 0)
             TimePickerDialog(
-                context, { _, hour, minute -> onPick(LocalTime.of(hour, minute)) }, shown.hour, shown.minute, false
+                context, { _, hour, minute -> onPick(LocalTime.of(hour, minute)) }, shown.hour, shown.minute,
+                use24HourTime
             ).show()
         },
         modifier = modifier
     ) {
-        val text = if (time == null) "$label time" else "$label ${time.toDisplayText()}"
+        val text = if (time == null) "$label time" else "$label ${time.toDisplayText(use24HourTime)}"
         Text(text, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
