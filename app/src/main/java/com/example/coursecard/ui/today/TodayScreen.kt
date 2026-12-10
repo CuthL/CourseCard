@@ -39,8 +39,8 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
     // Each course that meets today, paired with today's own start and end times, earliest first.
     val todays = courses.mapNotNull { c -> c.meetings.firstOrNull { it.day == today.dayOfWeek }?.let { c to it } }
         .sortedBy { it.second.start }
-    // Only classes that have not started yet. The first is the next class; the rest are later today.
-    val upcoming = todays.filter { !it.second.start.isBefore(now.toLocalTime()) }
+    // Classes that have not ended yet. The first is the one on now or the next one; the rest are later today.
+    val upcoming = todays.filter { now.toLocalTime().isBefore(it.second.end) }
     val next = upcoming.firstOrNull()
 
     // Surface = the background panel. The Column stacks everything from top to bottom and scrolls if it is long.
@@ -58,7 +58,7 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
                 val message = if (todays.isEmpty()) "No classes scheduled today" else "No more upcoming classes today"
                 Text(message, fontSize = 18.sp)
             } else {
-                SectionLabel("NEXT CLASS")
+                SectionLabel(if (now.toLocalTime().isBefore(next.second.start)) "NEXT CLASS" else "IN PROGRESS")
                 Spacer(Modifier.height(12.dp))
                 TodayClassCard(next.first, next.second, use24HourTime, showName = true)
             }
