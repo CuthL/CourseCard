@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  FILE: AndroidManifest.xml
+  WHAT: The app's ID card for Android: the app class (CourseCardApplication), the one screen that opens
+        first (MainActivity), and the app's name and icon.
+  PART OF: App setup.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
+        android:name=".CourseCardApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

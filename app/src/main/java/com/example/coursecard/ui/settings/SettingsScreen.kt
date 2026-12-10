@@ -1,4 +1,11 @@
-package com.example.coursecard.ui
+/*
+ * FILE: SettingsScreen.kt
+ * WHAT: The Settings screen, opened with the gear in the top bar: the theme (System, Light or Dark),
+ *       the time format (12-hour or 24-hour) and an About section with the app version.
+ * PART OF: UI layer (what the student sees): Settings screen.
+ */
+
+package com.example.coursecard.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +35,10 @@ import com.example.coursecard.data.ThemePreference
 import com.example.coursecard.ui.theme.CourseCardTheme
 
 
+/**
+ * The Settings screen. It does not save anything itself: it shows the current choices and calls
+ * onThemeChange or onTimeFormatChange when the student picks another one. MainActivity saves them.
+ */
 @Composable
 fun SettingsScreen(
     themePreference: ThemePreference,
@@ -36,6 +47,7 @@ fun SettingsScreen(
     onTimeFormatChange: (Boolean) -> Unit,
     appVersion: String
 ) {
+    // Surface = a background panel that fills the screen.
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -44,9 +56,11 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
+            // verticalScroll lets the page scroll on a short screen. spacedBy = an equal gap between the items.
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
+                // Section 1: Appearance (light or dark).
                 text = "Appearance",
                 style = MaterialTheme.typography.titleLarge
             )
@@ -58,6 +72,9 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .selectableGroup()
             ) {
+                // One row for each choice (System, Light, Dark). Pressing anywhere on the row picks it, and the round
+                // button only shows the choice. Role.RadioButton and selectableGroup tell screen readers it is a radio
+                // group.
                 ThemePreference.entries.forEach { option ->
                     Row(
                         modifier = Modifier
@@ -88,6 +105,7 @@ fun SettingsScreen(
             HorizontalDivider()
 
             Text(
+                // Section 2: Time format.
                 text = "Time format",
                 style = MaterialTheme.typography.titleLarge
             )
@@ -97,6 +115,7 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .selectableGroup()
             ) {
+                // The same kind of row for the time format: false = 12-hour clock, true = 24-hour clock.
                 listOf(false, true).forEach { use24 ->
                     Row(
                         modifier = Modifier
@@ -133,6 +152,7 @@ fun SettingsScreen(
             HorizontalDivider()
 
             Text(
+                // Section 3: About.
                 text = "About",
                 style = MaterialTheme.typography.titleLarge
             )
@@ -149,6 +169,7 @@ fun SettingsScreen(
     }
 }
 
+// Previews = the pictures Android Studio draws next to the code: one in light mode, one in dark mode.
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {

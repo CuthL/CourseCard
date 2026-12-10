@@ -1,3 +1,10 @@
+/*
+ * FILE: settings.gradle.kts
+ * WHAT: Tells Gradle where to download tools and libraries from, and that the project has one module, ":app"
+ *       (the Android app itself).
+ * PART OF: Build setup (Gradle, the tool that compiles the app).
+ */
+
 pluginManagement {
     repositories {
         google {
