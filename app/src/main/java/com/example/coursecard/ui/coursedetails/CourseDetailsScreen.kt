@@ -23,7 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,8 +40,8 @@ import com.example.coursecard.ui.components.scheduleLines
  */
 @Composable
 fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit, use24HourTime: Boolean = false) {
-    // Whether the "Are you sure?" box is showing. remember = keep it while the screen redraws.
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    // Whether the "Are you sure?" box is showing. rememberSaveable = keep it while the screen redraws and when the phone turns.
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     val textColor = MaterialTheme.colorScheme.onSurface
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {

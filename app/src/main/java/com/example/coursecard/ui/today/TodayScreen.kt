@@ -18,6 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,19 +33,29 @@ import com.example.coursecard.model.Course
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /**
  * The Today screen. "now" is a parameter so a preview can pretend it is another day and time.
  */
 @Composable
 fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(), use24HourTime: Boolean = false) {
-    // The date of "now". It tells us which day of the week it is.
-    val today = now.toLocalDate()
+    // The clock this screen uses. It starts at "now" and is refreshed every 30 seconds, so a class that has ended
+    // leaves the screen by itself and the next one moves up.
+    var clock by remember { mutableStateOf(now) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            clock = LocalDateTime.now()
+        }
+    }
+    // The date of the clock. It tells us which day of the week it is.
+    val today = clock.toLocalDate()
     // Each course that meets today, paired with today's own start and end times, earliest first.
     val todays = courses.mapNotNull { c -> c.meetings.firstOrNull { it.day == today.dayOfWeek }?.let { c to it } }
         .sortedBy { it.second.start }
     // Classes that have not ended yet. The first is the one on now or the next one; the rest are later today.
-    val upcoming = todays.filter { now.toLocalTime().isBefore(it.second.end) }
+    val upcoming = todays.filter { clock.toLocalTime().isBefore(it.second.end) }
     val next = upcoming.firstOrNull()
 
     // Surface = the background panel. The Column stacks everything from top to bottom and scrolls if it is long.
@@ -58,7 +73,7 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
                 val message = if (todays.isEmpty()) "No classes scheduled today" else "No more upcoming classes today"
                 Text(message, fontSize = 18.sp)
             } else {
-                SectionLabel(if (now.toLocalTime().isBefore(next.second.start)) "NEXT CLASS" else "IN PROGRESS")
+                SectionLabel(if (clock.toLocalTime().isBefore(next.second.start)) "NEXT CLASS" else "IN PROGRESS")
                 Spacer(Modifier.height(12.dp))
                 TodayClassCard(next.first, next.second, use24HourTime, showName = true)
             }
