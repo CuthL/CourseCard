@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.coursecard.data.ThemePreference
+import com.example.coursecard.ui.theme.AppText
 import com.example.coursecard.ui.theme.CourseCardTheme
 
 
@@ -62,7 +63,7 @@ fun SettingsScreen(
             Text(
                 // Section 1: Appearance (light or dark).
                 text = "Appearance",
-                style = MaterialTheme.typography.titleLarge
+                style = AppText.heading
             )
 
             Text("Choose how CourseCard looks.")
@@ -107,7 +108,7 @@ fun SettingsScreen(
             Text(
                 // Section 2: Time format.
                 text = "Time format",
-                style = MaterialTheme.typography.titleLarge
+                style = AppText.heading
             )
 
             Column(
@@ -154,7 +155,7 @@ fun SettingsScreen(
             Text(
                 // Section 3: About.
                 text = "About",
-                style = MaterialTheme.typography.titleLarge
+                style = AppText.heading
             )
 
             Text(

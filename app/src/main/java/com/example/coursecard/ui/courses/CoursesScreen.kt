@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.coursecard.data.SampleCourses
 import com.example.coursecard.model.Course
+import com.example.coursecard.ui.theme.AppText
 
 /**
  * The My Courses screen: "Fall 2026", one card for each course, then "+ ADD COURSE".
@@ -53,13 +54,13 @@ fun CoursesScreen(
         ) {
             // The term is typed in for now. Later it could come from the CSI academic calendar.
             // maxLineSpan = this item is as wide as the whole grid, so it sits alone on its row.
-            item(span = { GridItemSpan(maxLineSpan) }) { Text("Fall 2026", fontSize = 18.sp) }
+            item(span = { GridItemSpan(maxLineSpan) }) { Text("Fall 2026", style = AppText.body) }
 
             // Nothing saved yet: tell the student what to do instead of showing a blank screen.
             if (courses.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     "No courses yet. Tap + ADD COURSE to add one.",
-                    fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = AppText.body, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

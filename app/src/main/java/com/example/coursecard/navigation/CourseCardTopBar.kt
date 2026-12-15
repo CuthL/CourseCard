@@ -28,9 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.coursecard.ui.theme.AppText
 
 /** The top bar. onSettingsClick is called when the gear is pressed. isCompact = true when the phone is sideways. */
 @Composable
@@ -49,7 +48,7 @@ fun CourseCardTopBar(title: String, isCompact: Boolean, onSettingsClick: () -> U
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             // The title, then the gear button (pushed to the far right by SpaceBetween).
-            Text(text = title, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+            Text(text = title, style = AppText.screenTitle)
             IconButton(onClick = onSettingsClick) {
                 // contentDescription is read aloud by screen readers, for people who cannot see the icon.
                 Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = lineColor)

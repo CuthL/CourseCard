@@ -1,7 +1,7 @@
 /*
  * FILE: TodayScreen.kt
  * WHAT: The Today screen, the first screen when the app opens: the next class first, then the rest of
- *       today's classes in time order.
+ *       today's classes in time order. When no class is left today, it lists the classes of the next few days.
  * PART OF: UI layer (what the student sees): Today screen.
  */
 
@@ -24,12 +24,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.coursecard.data.SampleCourses
 import com.example.coursecard.model.Course
+import com.example.coursecard.model.MeetingTime
+import com.example.coursecard.ui.theme.AppText
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -52,8 +55,7 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
     // The date of the clock. It tells us which day of the week it is.
     val today = clock.toLocalDate()
     // Each course that meets today, paired with today's own start and end times, earliest first.
-    val todays = courses.mapNotNull { c -> c.meetings.firstOrNull { it.day == today.dayOfWeek }?.let { c to it } }
-        .sortedBy { it.second.start }
+    val todays = classesOn(courses, today)
     // Classes that have not ended yet. The first is the one on now or the next one; the rest are later today.
     val upcoming = todays.filter { clock.toLocalTime().isBefore(it.second.end) }
     val next = upcoming.firstOrNull()
@@ -64,14 +66,31 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
-            Text("Today's Schedule", fontSize = 22.sp, fontWeight = FontWeight.Medium)
-            Text(today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)), fontSize = 18.sp)
+            Text("Today's Schedule", style = AppText.heading)
+            Text(today.format(dateFormat), style = AppText.body)
             Spacer(Modifier.height(28.dp))
 
-            // No upcoming class: say why. Otherwise show the next class as a card.
+            // No upcoming class: say why and list the coming days that have classes. Otherwise show the next class.
             if (next == null) {
-                val message = if (todays.isEmpty()) "No classes scheduled today" else "No more upcoming classes today"
-                Text(message, fontSize = 18.sp)
+                // The days after today that have classes, in date order. A day with no classes is left out.
+                val comingDays = (1L..PREVIEW_DAYS).map { today.plusDays(it) }
+                    .associateWith { classesOn(courses, it) }.filterValues { it.isNotEmpty() }
+                // Every saved course has at least one meeting, so the list is empty only when no course is saved yet.
+                // The title says why no card is shown. The grey line says what to do, or what the list below is.
+                val (title, hint) = when {
+                    comingDays.isEmpty() -> "No classes yet" to "Tap Courses below, then + ADD COURSE to add one."
+                    todays.isEmpty() -> "No classes today" to "Here are your upcoming classes."
+                    else -> "No more classes today" to "Here are your upcoming classes."
+                }
+                Text(title, style = AppText.heading)
+                Spacer(Modifier.height(4.dp))
+                Text(hint, style = AppText.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                comingDays.forEach { (date, classes) ->
+                    // Capitals, like NEXT CLASS. "Tomorrow" is easier to read than tomorrow's weekday.
+                    val label = if (date == today.plusDays(1)) "Tomorrow, ${date.format(monthDayFormat)}"
+                    else date.format(dateFormat)
+                    ClassSection(label.uppercase(), classes, use24HourTime)
+                }
             } else {
                 SectionLabel(if (clock.toLocalTime().isBefore(next.second.start)) "NEXT CLASS" else "IN PROGRESS")
                 Spacer(Modifier.height(12.dp))
@@ -79,21 +98,45 @@ fun TodayScreen(courses: List<Course>, now: LocalDateTime = LocalDateTime.now(),
             }
 
             // More classes later today: one card for each, without the course name.
-            if (upcoming.size > 1) {
-                Spacer(Modifier.height(28.dp))
-                SectionLabel("LATER TODAY")
-                upcoming.drop(1).forEach { (course, meeting) ->
-                    Spacer(Modifier.height(12.dp))
-                    TodayClassCard(course, meeting, use24HourTime, showName = false)
-                }
-            }
+            if (upcoming.size > 1) ClassSection("LATER TODAY", upcoming.drop(1), use24HourTime)
         }
     }
 }
 
-/** A small bold heading, such as "NEXT CLASS". */
+// How a date is written on this screen, such as "Tuesday, December 15" or, for tomorrow, "December 15".
+// Locale.US keeps the names in English.
+private val dateFormat = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)
+private val monthDayFormat = DateTimeFormatter.ofPattern("MMMM d", Locale.US)
+
+// How many days after today the list looks at when no class is left today.
+private const val PREVIEW_DAYS = 7L
+
+/** The classes that meet on a date, each with that day's own start and end times, earliest first. */
+private fun classesOn(courses: List<Course>, date: LocalDate): List<Pair<Course, MeetingTime>> =
+    courses.mapNotNull { c -> c.meetings.firstOrNull { it.day == date.dayOfWeek }?.let { c to it } }
+        .sortedBy { it.second.start }
+
+/** One card for each class, without the course name, each 12 dp below the one before it. */
 @Composable
-private fun SectionLabel(text: String) = Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+private fun ClassCards(classes: List<Pair<Course, MeetingTime>>, use24HourTime: Boolean) {
+    classes.forEach { (course, meeting) ->
+        Spacer(Modifier.height(12.dp))
+        TodayClassCard(course, meeting, use24HourTime, showName = false)
+    }
+}
+
+/** A bold label with one card for each class under it, 28 dp below whatever comes before. */
+@Composable
+private fun ClassSection(label: String, classes: List<Pair<Course, MeetingTime>>, use24HourTime: Boolean) {
+    Spacer(Modifier.height(28.dp))
+    SectionLabel(label)
+    ClassCards(classes, use24HourTime)
+}
+
+/** A small bold heading, such as "NEXT CLASS". It is marked as a heading so a screen reader can jump between them. */
+@Composable
+private fun SectionLabel(text: String) =
+    Text(text, modifier = Modifier.semantics { heading() }, style = AppText.label)
 
 // Preview = the picture Android Studio draws next to the code. It uses made-up courses and a fixed date.
 @Preview(showBackground = true, widthDp = 393, heightDp = 851)

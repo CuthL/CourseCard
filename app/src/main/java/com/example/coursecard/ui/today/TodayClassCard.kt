@@ -12,19 +12,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.coursecard.model.Course
 import com.example.coursecard.model.MeetingTime
 import com.example.coursecard.ui.components.toDisplayText
+import com.example.coursecard.ui.theme.AppText
 
 /** One class with today's own times. The class name only shows on the next-class card (showName). */
 @Composable
@@ -34,17 +32,17 @@ fun TodayClassCard(course: Course, meeting: MeetingTime, use24HourTime: Boolean,
     // Card = a box with a border. dp = the unit for sizes on screen, which looks the same on every phone.
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         // Column = stack the lines from top to bottom, with a small gap between them.
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(course.code, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            Text(course.code, style = AppText.heading)
             // The course name is shown only on the "next class" card.
-            if (showName) Text(course.name, fontSize = 18.sp)
-            Text(time, fontSize = 18.sp)
-            Text("Building ${course.building} • Room ${course.room}", fontSize = 18.sp)
+            if (showName) Text(course.name, style = AppText.body)
+            Text(time, style = AppText.body)
+            Text("Building ${course.building} • Room ${course.room}", style = AppText.body)
         }
     }
 }
