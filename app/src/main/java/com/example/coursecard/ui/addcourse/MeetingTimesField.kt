@@ -18,8 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.coursecard.model.MeetingTime
+import com.example.coursecard.ui.theme.AppText
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -95,7 +95,7 @@ fun MeetingTimesField(times: TimesByDay, use24HourTime: Boolean, onChange: (Time
     if (times.size > 1) {
         Text(
             "A time you pick fills the other days' empty times. Change any day to make it different.",
-            fontSize = 14.sp
+            style = AppText.small
         )
     }
 }

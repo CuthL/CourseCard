@@ -14,14 +14,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.sp
+import com.example.coursecard.ui.theme.AppText
 
-/** Shows "<name> is coming soon" in the middle of the screen. sp = the unit for text size. */
+/** Shows "<name> is coming soon" in the middle of the screen. */
 @Composable
 fun ComingSoonScreen(name: String) {
     // Surface = a background panel that fills the screen. The colors follow light or dark mode.
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         // Box with contentAlignment = Center puts its content in the middle.
-        Box(contentAlignment = Alignment.Center) { Text("$name is coming soon", fontSize = 18.sp) }
+        Box(contentAlignment = Alignment.Center) { Text("$name is coming soon", style = AppText.heading) }
     }
 }

@@ -26,13 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.coursecard.data.SampleCourses
 import com.example.coursecard.model.Course
 import com.example.coursecard.ui.components.scheduleLines
+import com.example.coursecard.ui.theme.AppText
 
 /**
  * The Course Details screen. onEdit opens the form filled in with this course.
@@ -51,8 +50,8 @@ fun CourseDetailsScreen(course: Course, onEdit: () -> Unit, onDelete: () -> Unit
         ) {
             // The course code, with its name under it.
             Column {
-                Text(course.code, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                Text(course.name, fontSize = 18.sp)
+                Text(course.code, style = AppText.heading)
+                Text(course.name, style = AppText.body)
             }
             // Each DetailRow is a small gray label with its value under it (DetailRow is defined below).
             DetailRow("LOCATION", "Building ${course.building} • Room ${course.room}")
@@ -86,8 +85,8 @@ fun DetailRow(label: String, value: String) {
     Column {
         // Gray is used for the label so the value stands out. The color adapts to light and dark mode.
         val grayText = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = grayText)
-        Text(value, fontSize = 18.sp)
+        Text(label, style = AppText.label, color = grayText)
+        Text(value, style = AppText.body)
     }
 }
 

@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.coursecard.model.Course
+import com.example.coursecard.ui.theme.AppText
 
 /**
  * The course form. Pass a course to edit it (the boxes start filled in), or null to add a new one
@@ -76,6 +77,15 @@ fun AddCourseScreen(
             CourseField("Professor", professorName, { professorName = it }, Modifier.fillMaxWidth())
             CourseField("Office hours (optional)", officeHours, { officeHours = it }, Modifier.fillMaxWidth())
             CourseField("Office location (optional)", officeLocation, { officeLocation = it }, Modifier.fillMaxWidth())
+
+            // Tells the student why Save is grayed out. It disappears once the form is complete.
+            if (!canSave) {
+                Text(
+                    "Save turns on once every box without \"(optional)\" is filled in " +
+                        "and at least one day has a start and a later end time.",
+                    style = AppText.small, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             // The two buttons at the bottom. Save stays grayed out until canSave is true.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -6,7 +6,7 @@ Built by Harith and Cuthbert for CSC 438 Mobile Application Development at the C
 
 ## What the app does
 
-- **Today**: shows your next class and the rest of today's classes, with the building and room.
+- **Today**: shows your next class and the rest of today's classes, with the building and room. When no class is left today, it lists the next seven days of classes by date.
 - **Courses**: one card per course. Tap a card to see everything about it, then edit or delete it.
 - **Add Course**: a form for the course code, name, building and room, plus the days it meets (Monday to Saturday). Each day gets its own start and end time, so Monday 9:00 and Wednesday 11:00 can differ. The professor is required. Office hours and office location are optional.
 - **Settings**: light, dark or follow-the-phone theme, and 12-hour or 24-hour time.
