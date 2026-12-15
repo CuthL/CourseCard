@@ -1,6 +1,6 @@
 # CourseCard
 
-An Android app that keeps a college student's classes in one place: what meets today, where it meets, and who teaches it.
+An Android app that keeps a college student's classes in one place
 
 Built by Harith and Cuthbert for CSC 438 Mobile Application Development at the College of Staten Island, Fall 2026. Written in Kotlin with Jetpack Compose.
 
@@ -38,7 +38,3 @@ Everything lives in `app/src/main/java/com/example/coursecard/`. Every file star
 | `ui/components`, `ui/theme` | Small pieces shared by several screens (the "coming soon" page and the time text helpers), and the app's colors and text styles. |
 
 How the pieces connect: each screen shows what it is given, one shared ViewModel (`ui/CoursesViewModel.kt`) holds the list of courses, and it reads and writes them through the repository into the Room database.
-
-## Tests
-
-There are two small starter tests that Android Studio created with the project: one runs on the computer (`app/src/test`) and one runs on a phone (`app/src/androidTest`).
